@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uji Coba Pilihan Ganda</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: rgba(255, 250, 242, 0.92);
+      --surface-strong: #fffdf8;
+      --text: #2d241d;
+      --muted: #77675a;
+      --accent: #a6402d;
+      --accent-dark: #7f2f20;
+      --line: rgba(88, 67, 50, 0.16);
+      --ok: #2f7d4f;
+      --warn: #c17a00;
+      --shadow: 0 18px 45px rgba(73, 44, 22, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(166, 64, 45, 0.14), transparent 28%),
+        radial-gradient(circle at right center, rgba(193, 122, 0, 0.10), transparent 25%),
+        linear-gradient(180deg, #f7f1e7 0%, #efe7da 100%);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 32px auto 48px;
+    }
+
+    .hero,
+    .section,
+    .result {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.05;
+    }
+
+    .hero p,
+    .meta,
+    .helper {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .meta span {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .nav button,
+    .actions button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav button {
+      background: var(--surface-strong);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .nav button.active {
+      background: var(--accent);
+      color: #fff7ef;
+      border-color: transparent;
+    }
+
+    .nav button:hover,
+    .actions button:hover {
+      transform: translateY(-1px);
+    }
+
+    .section {
+      display: none;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .question-card {
+      border-top: 1px solid var(--line);
+      padding: 20px 0 0;
+      margin-top: 20px;
+    }
+
+    .question-card:first-of-type {
+      border-top: 0;
+      padding-top: 6px;
+      margin-top: 0;
+    }
+
+    .question-number {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+
+    .question-image {
+      width: 100%;
+      max-width: 640px;
+      display: block;
+      margin: 0 0 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 24px rgba(73, 44, 22, 0.10);
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+    }
+
+    .option.correct-option {
+      border-color: rgba(47, 125, 79, 0.42);
+      background: rgba(47, 125, 79, 0.12);
+    }
+
+    .option.wrong-option {
+      border-color: rgba(166, 64, 45, 0.38);
+      background: rgba(166, 64, 45, 0.10);
+    }
+
+    .option input {
+      margin-top: 4px;
+      accent-color: var(--accent);
+    }
+
+    .option strong {
+      min-width: 1.2rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .actions button {
+      background: var(--accent);
+      color: #fff7ef;
+      min-width: 170px;
+    }
+
+    .actions button.secondary {
+      background: #dfd2c1;
+      color: var(--text);
+    }
+
+    .actions button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      display: none;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .score {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      margin: 8px 0;
+      color: var(--accent-dark);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .summary div {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .summary strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding-left: 20px;
+      line-height: 1.7;
+    }
+
+    .feedback li.correct {
+      color: var(--ok);
+    }
+
+    .feedback li.wrong {
+      color: var(--accent-dark);
+    }
+
+    .instant-result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 0.96rem;
+      display: none;
+    }
+
+    .instant-result.show {
+      display: block;
+    }
+
+    .instant-result.correct {
+      color: var(--ok);
+      border-color: rgba(47, 125, 79, 0.28);
+      background: rgba(47, 125, 79, 0.08);
+    }
+
+    .instant-result.wrong {
+      color: var(--accent-dark);
+      border-color: rgba(166, 64, 45, 0.24);
+      background: rgba(166, 64, 45, 0.08);
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        margin-top: 16px;
+      }
+
+      .hero,
+      .section,
+      .result {
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Uji Coba Pilihan Ganda</h1>
+      <p>Soal diambil dari <code>EXAM-01.docx</code> dan dibagi ke beberapa bagian. Setiap bagian berisi maksimal 10 soal, lalu nilai akan muncul saat Anda menekan tombol submit.</p>
+      <p class="helper">Catatan: beberapa soal pada dokumen asli merujuk ke gambar. Pada halaman ini, saya tampilkan teks hasil ekstraksi dari dokumen saja.</p>
+      <div class="meta">
+        <span>69 soal</span>
+        <span>7 bagian</span>
+        <span>Skor otomatis</span>
+      </div>
+    </section>
+
+    <nav class="nav" id="sectionNav" aria-label="Navigasi bagian"></nav>
+    <div id="sections"></div>
+
+    <section class="result" id="resultBox">
+      <p>Hasil pengerjaan</p>
+      <div class="score" id="scoreText">0</div>
+      <p id="resultText"></p>
+      <div class="summary">
+        <div>
+          <strong>Jawaban benar</strong>
+          <span id="correctCount">0</span>
+        </div>
+        <div>
+          <strong>Jawaban salah</strong>
+          <span id="wrongCount">0</span>
+        </div>
+        <div>
+          <strong>Belum dijawab</strong>
+          <span id="blankCount">0</span>
+        </div>
+      </div>
+      <ol class="feedback" id="feedbackList"></ol>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      { question: "Identify the type of attack depicted in the following figure.", options: ["Form Tampering attack", "Directory Traversal attack", "Denial-of-Service attack", "SQL Injection attack"], answer: "B" },
+      { question: "Which of the following method will help you check if DEBUG level is enabled?", options: ["IsEnableDebug()", "DebugEnabled()", "isDebugEnabled()", "EnableDebug()"], answer: "C" },
+      { question: "Which line of the following example Java code is vulnerable to a session attack?\n1: Public class storcookie extends HttpServlet {\n2: Public void doGet() {\n3: Cookie ssnCookie = new Cookie (\"Session Cookie\" + value);\n4: ssnCookie.setMaxAge (3600);\n5: response.addCookie (ssnCookie);\n6: }", options: ["Line No. 3", "Line No. 5", "Line No. 4", "Line No. 1"], answer: "C" },
+      { question: "The developer wants to remove the HttpSession object and its values from the client system. Which of the following method should he use for the above purpose?", options: ["isValidate()", "invalidate()", "invalidate(session.JSESSIONID)", "sessionInvalidate()"], answer: "B" },
+      { question: "Which of the following DFD component is used to represent the change in privilege levels?", options: ["iv", "iii", "ii", "i"], answer: "D" },
+      { question: "Which of the following protocols does JSSE NOT support for secured communication?", options: ["FTP", "Telnet", "TCP/IP", "SNMP"], answer: "D" },
+      { question: "To enable the Struts validator on an application, which configuration setting should be applied in the struts validator configuration file as shown in the figure below?", options: ["validate=\"true\"", "isNotvalidate=\"disabled\"", "isNotvalidate=\"false\"", "validate=\"enabled\""], answer: "A" },
+      { question: "According to secure logging practices, programmers should ensure that logging processes are not disrupted by:", options: ["Throwing incorrect exceptions", "Re-throwing incorrect exceptions", "Multiple catching of incorrect exceptions", "Catching incorrect exceptions"], answer: "A" },
+      { question: "Suppose there is a productList.jsp page, which displays the list of products from the database for the requested product category. The product category comes as a request parameter value. Which of the following line of code will you use to strictly validate request parameter value before processing it for execution?", options: ["public boolean validateUserName() {String CategoryId = request.getParameter(\"CatId\");}", "public boolean validateUserName() {if (!request.getParameter(\"CatId\").equals(\"null\"))}", "public boolean validateUserName() {Pattern p = Pattern.compile(\"[a-zA-Z0-9]*$\"); Matcher m = p.matcher(request.getParameter(\"CatId\")); boolean result = m.matches(); return result;}", "public boolean validateUserName() {if (request.getParameter(\"CatId\") != null) String CategoryId = request.getParameter(\"CatId\");}"], answer: "C" },
+      { question: "Which of the risk assessment model is used to rate the threats-based risk to the application during threat modeling process?", options: ["DREAD", "STRIDE", "SMART", "RED"], answer: "A" },
+      { question: "Which of the following method will you use in place of ex.printStackTrace() method to avoid printing stack trace on error?", options: ["ex.message()", "ex.StackTrace.getError()", "ex.getError()", "ex.getMessage()"], answer: "D" },
+      { question: "Which of the following Spring Security Framework configuration setting will ensure the protection from session fixation attacks by not allowing authenticated user to login again?", options: ["session-fixation-protection=\"protectSession\"", "session-fixation-protection=\"enabled\"", "session-fixation-protection=\"migrateSession\"", "session-fixation-protection=\"newSessionID\""], answer: "C" },
+      { question: "Alice, a Server Administrator (Tomcat), wants to ensure that Tomcat can be shut down only by the user who owns the Tomcat process. Select the appropriate setting of the CATALINA_HOME/conf in server.xml that will enable him to do so.", options: ["<server port=\"-1\" shutdown=\"\">", "<server port=\"8080\" shutdown=\"SHUTDOWN\">", "<server port=\"-1\" shutdown=\"SHUTDOWN\">", "<server port=\"\" shutdown=\"\">"], answer: "C" },
+      { question: "Identify the type of attack represented in the figure below:", options: ["Session attack", "Command Injection attack", "Directory Traversal attack", "Brute Force attack"], answer: "B" },
+      { question: "Analyze the following code to determine the security problems:\ncatch (NoSuchMethodException me) {\nLOG.error(\"Error\", me);\nthrow new MyServiceException(\"Error\", me);\n}", options: ["Log the error and throw the error together", "Log the error and then catch the error", "Catch the error and then log the error", "Not log the error before catch the error"], answer: "A" },
+      { question: "Alice, a security engineer, was performing security testing on the application. He found that users can view the website structure and file names. As per the standard security practices, this can pose a serious security risk as attackers can access hidden script files in your directory. Which of the following will mitigate the above security risk?", options: ["<init-param> <param-name>listings</param-name> <param-value>true</param-value> </init-param>", "<init-param> <param-name>directory-listings</param-name> <param-value>true</param-value> </init-param>", "<init-param> <param-name>listings</param-name> <param-value>false</param-value> </init-param>", "<init-param> <param-name>directory-listings</param-name> <param-value>false</param-value> </init-param>"], answer: "C" },
+      { question: "Alice works as a Java developer in Fygo Software Services Ltd. He is given the responsibility to design a bookstore website for one of their clients. This website is supposed to store articles in .pdf format. Alice is advised by his superior to design ArticlesList.jsp page in such a way that it should display a list of all the articles in one page and should send a selected filename as a query string to redirect users to articledetails.jsp page. Alice wrote the following code on page load to read the file name.\nString myfilename = request.getParameter(\"filename\");\nString txtFileNameVariable = myfilename;\nString locationVariable = request.getServletContext().getRealPath(\"/\");\nString PathVariable = \"\";\nPathVariable = locationVariable + txtFileNameVariable;\nBufferedInputStream bufferedInputStream = null;\nPath filepath = Paths.get(PathVariable);\nAfter reviewing this code, his superior pointed out the security mistake in the code and instructed him not to repeat the same in future. Can you point the type of vulnerability that may exist in the above code?", options: ["XSS vulnerability", "Directory traversal vulnerability", "URL tampering vulnerability", "Form tampering vulnerability"], answer: "B" },
+      { question: "Which of the following state management method works only for a sequence of dynamically generated forms?", options: ["Cookies", "Sessions", "Hidden Field", "URL-rewriting"], answer: "C" },
+      { question: "The line of code below is an example of secure logging practices using which of the following logging frameworks or Java tools?\nlog.debug(\"created user[{}] with role [{}]\", user, role);", options: ["Logback", "SLF4J", "Log4j", "Jst4log"], answer: "B" },
+      { question: "Identify what should NOT be caught while handling exceptions", options: ["EOFException", "IllegalAccessException", "NullPointerException", "SecurityException"], answer: "C" },
+      { question: "Thomas is not skilled in secure coding. He neither underwent secure coding training nor is aware of the consequences of insecure coding. One day, he wrote code as shown in the following screenshot. He passed 'false' parameter to setHttpOnly() method that may result in the existence of a certain type of vulnerability. Identify the attack that could exploit the vulnerability in the above case.", options: ["SQL Injection attack", "Directory Traversal attack", "Denial-of-Service attack", "Client-Side Scripts attack"], answer: "D" },
+      { question: "James is a Java developer working INFR INC. He has written Java code to open a file, read it line by line and display its content in the text editor. He wants to ensure that any unhandled exception raised by the code should automatically close the opened file stream. Which of the following exception handling block should he use for the above purpose?", options: ["Try-Catch-Resources block", "Try-With-Resources block", "Try-Catch block", "Try-Catch-Finally block"], answer: "B" },
+      { question: "Identify the type of attack depicted in the figure below:", options: ["Parameter/form attack", "Directory traversal attack", "Session fixation attack", "SQL injection attack"], answer: "C" },
+      { question: "A US-based ecommerce company has developed their website www.ec-sell.com to sell their products online. The website has a feature that allows their customer to search products based on the price. Recently, a bug bounty has discovered a security flaw in the Search page of the website, where he could see all products from the database table when he altered the website URL http://www.ec-sell.com/products.jsp?val=100 to http://www.ec-sell.com/products.jsp?val=200 OR '1'='1' -. The product.jsp page is vulnerable to", options: ["Session Hijacking attack", "Brute Force attack", "SQL Injection attack", "Cross Site Request Forgery attack"], answer: "C" },
+      { question: "Identify the type of vulnerability present in the following Java code snippet:\nString squery = \"select * from empl where eid=?\";\nPreparedStatement ps = conn.prepareStatement(squery);\nps.setString(1, eid);\nResultSet rsltset = ps.executeQuery();\nif (rsltset != null) {\n  rsltset.next();\n  String ename = rsltset.getString(\"ename\");\n  out.println(\"Employee Name: \" + ename);\n}", options: ["Denial of Service Vulnerability", "SQL injection Vulnerability", "Cross Site Scripting Vulnerability", "Cross Site Request Forgery Vulnerability"], answer: "C" },
+      { question: "The threat modeling phase where applications are decomposed and their entry points are reviewed from an attacker's perspective is known as ________", options: ["Impact Analysis", "Threat Identification", "Threat Classification", "Attack Surface Evaluation"], answer: "D" },
+      { question: "The software developer has implemented encryption in the code as shown in the following screenshot.\nHowever, using the DES algorithm for encryption is considered to be an insecure coding practice as DES is a weak encryption algorithm. Which of the following symmetric encryption algorithms will you suggest for strong encryption?", options: ["SHA-1", "Triple DES", "AES", "MD5"], answer: "C" },
+      { question: "When dealing with system resources like files or database connections, the programmer should make sure to free the system resources under:", options: ["Catch block", "Final block", "Finally block", "Finalize block"], answer: "C" },
+      { question: "Which of these security extensions is integrated into Java SDK for Application Programming Interface (API) and Service Provider Interface (SPI)?", options: ["JCA/JCE", "JAAS", "JSSE", "JGSS"], answer: "A" },
+      { question: "A developer to handle global exception should use ________ annotation along with @ExceptionHandler method annotation for any class", options: ["@Advice", "@GlobalControllerAdvice", "@ControllerAdvice", "@GlobalAdvice"], answer: "C" },
+      { question: "Which of the following can be derived from abuse cases to elicit security requirements for software system?", options: ["Data flow diagram", "Security use cases", "Use cases", "Misuse cases"], answer: "B" },
+      { question: "Which line of the following example of Java code can make application vulnerable to a session attack?\n1: Public class storecookie extends HttpServlet {\n2: Public void doGet() {\n3: Cookie ssnCookie = new Cookie (\"Session Cookie\" + value);\n4: ssnCookie.setMaxAge (3600);\n5: response.addCookie (ssnCookie);\n6: }", options: ["Line 3", "Line 5", "Line 4", "Line 1"], answer: "C" },
+      { question: "Which of the following relationship is used to describe security use case scenario?", options: ["Mitigates Relationship", "Include Relationship", "Threatens Relationship", "Extend Relationship"], answer: "A" },
+      { question: "Which of the following input validation approaches is used to rigorously validate the inputs coming towards an application?", options: ["Green listing", "White listing", "Black listing", "Red listing"], answer: "B" },
+      { question: "In which phase of secure development lifecycle the threat modeling is performed?", options: ["Deployment phase", "Testing phase", "Design phase", "Coding phase"], answer: "C" },
+      { question: "Oliver is a web server admin and wants to configure the Tomcat server in such a way that it should not serve index pages in the absence of welcome files. Which of the following settings in CATALINA_HOME/conf/ in web.xml will solve his problem?", options: ["<init-param> ... <param-name>listings</param-name> <param-value>true</param-value> ...", "<init-param> ... <param-name>listings</param-name> <param-value>false</param-value> ...", "<init-param> ... <param-name>listings</param-name> <param-value>enable</param-value> ...", "<init-param> ... <param-name>listings</param-name> <param-value>disable</param-value> ..."], answer: "B" },
+      { question: "Identify the type of attack depicted in the following figure.", options: ["Denial-of-Service attack", "Session Fixation attack", "SQL injection attack", "Parameter tampering attack"], answer: "D" },
+      { question: "Which of the threat classification model is used to classify threats during threat modeling process?", options: ["RED", "SMART", "STRIDE", "DREAD"], answer: "C" },
+      { question: "The process of identifying threats before software development has started is known as:", options: ["Threat Identification", "Threat Modeling", "Threat Assessment", "Threat Risk"], answer: "B" },
+      { question: "Which of the following encoding mechanisms is used to protect an application from attacks caused by undefined or invalid inputs?", options: ["Float Encoding", "Byte Encoding", "Integer Encoding", "Character Encoding"], answer: "D" },
+      { question: "Stephen is a web developer in the InterCall Systems. He was working on a Real Estate website for one of his clients. He was given a task to design a web page with properties search feature. He designed the following searchpage.jsp\n<form Id=\"form1\" method=\"post\" action=\"SearchProperty.jsp\">\n<input type=\"text\" id=\"txt_Search\" name=\"txt_Search\" placeholder=\"Search Property...\" />\n<input type=\"Submit\" Id=\"Btn_Search\" value=\"Search\" />\n</form>\nHowever, when the application went to security testing phase, the security tester found an XSS vulnerability on this page. How can he mitigate the XSS vulnerability on this page?", options: ["He should write code like out.write(\"You Searched for: \" + request.getParameter(\"txt_Search\"));", "He should write code like out.write(\"You Searched for: \" + ESAPI.encoder().encodeForHTML(search));", "He should write code like out.write(\"You Searched for: \" + request.getParameter(\"search\").toString());", "He should write code like out.write(\"You Searched for: \" + (search));"], answer: "B" },
+      { question: "Which of the following secure coding practice should be implemented in order to defend an application against SQL injection attacks?", options: ["Always use the structural query approach while writing queries for the application", "Always use the parameterized query approach while writing queries for the application", "Always use the static query approach while writing queries for the application", "Always use the dynamic query approach while writing queries for the application"], answer: "B" },
+      { question: "Oliver, a Server Administrator (Tomcat), has set configuration in web.xml file as shown in the following screenshot. What is he trying to achieve?", options: ["He wants to transfer only request parameter data over encrypted channel", "He wants to transfer the entire data over encrypted channel", "He wants to transfer only Session cookies over encrypted channel", "He wants to transfer only response parameter data over encrypted channel"], answer: "B" },
+      { question: "Sam, an application security engineer working in INFRA INC., was conducting a secure code review on an application developed in Java. He found that the developer has used a piece of code as shown in the following screenshot. Identify the security mistakes that the developer has coded?", options: ["He is attempting to use blacklist input validation approach", "He is attempting to use client-side validation", "He is attempting to use whitelist input validation approach", "He is attempting to use regular expression for validation"], answer: "A" },
+      { question: "Identify the type of attack depicted in the following figure.", options: ["Cross-site scripting attack", "Denial-of-Service attack", "Session attack", "SQL Injection attack"], answer: "A" },
+      { question: "Which of the following relationship is used to describe abuse case scenarios?", options: ["Mitigates Relationship", "Threatens Relationship", "Include Relationship", "Extend Relationship"], answer: "B" },
+      { question: "Identify the type of vulnerability present in the following Java code snippet:", options: ["Denial of Service Vulnerability", "SQL injection Vulnerability", "Cross Site Scripting Vulnerability", "Cross Site Request Forgery Vulnerability"], answer: "B" },
+      { question: "Identify the formula for calculating the risk during threat modeling.", options: ["RISK = PROBABILITY * DAMAGE POTENTIAL", "RISK = PROBABILITY * ASSETS", "RISK = PROBABILITY * ATTACK", "RISK = PROBABILITY * VULNERABILITY"], answer: "A" },
+      { question: "Which of the following protocols is considered to be the main protocol for providing authentication security within a domain?", options: ["TCP/IP", "FTP", "Kerberos V5", "SSL"], answer: "C" },
+      { question: "Identify the type of encryption depicted in the following figure.", options: ["Asymmetric Encryption", "Hashing", "Symmetric Encryption", "Digital Signature"], answer: "C" },
+      { question: "Which of the following components of the Java security platform allows users to run untrusted bytecode in a sandboxed environment to protect from malicious or poorly written software by preventing access to certain platform features and APIs?", options: ["Security Manager", "Java Security Policy", "Bytecode verifier", "Java Authentication and Authorization Service (JAAS)"], answer: "A" },
+      { question: "Which of the following elements in web.xml file ensures that cookies will be transmitted over an encrypted channel?", options: ["<connector SSLEnabled=\"false\" />", "<connector IsSSLEnabled=\"true\" />", "<connector EnableSSL=\"true\" />", "<connector SSLEnabled=\"true\" />"], answer: "D" },
+      { question: "In which phase of the software development lifecycle should most of the security vulnerabilities be addressed so that cost of developing secure software will be minimized?", options: ["Deployment", "Maintenance", "Development", "Testing"], answer: "C" },
+      { question: "To enable the struts validator on an application, which configuration setting should be applied in the struts validator configuration file?", options: ["validate=\"true\"", "IsNotValidate=\"false\"", "validate=\"enabled\"", "IsNotValidate=\"disabled\""], answer: "A" },
+      { question: "Which of the following configuration settings in server.xml will allow Tomcat server administrator to impose limit on uploading file based on their size?", options: ["<connector ... maxPostSize=\"0\" />", "<connector ... maxFileLimit=\"file size\" />", "<connector ... maxPostSize=\"file size\" />", "<connector ... maxFileSize=\"file size\" />"], answer: "C" },
+      { question: "Identify the type of attack depicted in the figure below:", options: ["Command injection", "Cookie/session poisoning attack", "Denial-of-Service attack", "XSS"], answer: "B" },
+      { question: "Which of the following is used to map Custom Exceptions to Statuscode?", options: ["@ResponseStatusCode", "@ResponseStatus", "@StatusCode", "@ResponseCode"], answer: "B" },
+      { question: "Jacob, a Security Engineer of the testing team, was inspecting the source code to find security vulnerabilities. Which type of security assessment activity Jacob is currently performing?", options: ["SCST", "SAST", "CAST", "DAST"], answer: "B" },
+      { question: "A developer has written the following line of code to handle and maintain session in the application. What did he do in the below scenario?", options: ["Maintained session by creating a HTTP variable with value stored in uname variable", "Maintained session by creating a Cookie with value stored in uname variable", "Maintained session by creating a hidden variable with value stored in uname variable", "Maintained session by creating a Session variable with value stored in uname variable"], answer: "D" },
+      { question: "It is recommended that you should not use return, break, continue or throw statements in", options: ["Finally block", "Try-With-Resources block", "Try block", "Catch block"], answer: "A" },
+      { question: "The line of code below is an example of secure logging practices using which of the following logging frameworks or Java tools?", options: ["Logback", "SLF4J", "Log4j", "Jst4log"], answer: "C" },
+      { question: "In a certain website, a secure login feature is designed to prevent brute-force attack by implementing account lockout mechanism. The account will automatically be locked after five failed attempts. This feature will not allow the users to login to the website until their account is unlocked. However, there is a possibility that this security feature can be abused to perform __________ attack.", options: ["Unvalidated Redirects and Forwards", "Denial-of-Service (DoS)", "Failure to Restrict URL", "Broken Authentication"], answer: "B" },
+      { question: "During his secure code review, John, an independent application security expert, found that the developer has used Java code as highlighted in the following screenshot. Identify the security mistake committed by the developer?", options: ["He is trying to use Blacklisting Input Validation", "He is trying to use Non-Parameterized SQL Query", "He is trying to use Whitelisting Input Validation", "He is trying to use Parameterized SQL Query"], answer: "B" },
+      { question: "Identify the type of attack depicted in the figure below:", options: ["Denial-of-Service attack", "SQL Injection attack", "Cross-Site Request Forgery (CSRF) attack", "XSS"], answer: "C" },
+      { question: "Which of the following authentication mechanisms does J2EE support?", options: ["HTTP Basic, Form Based, Client/Server Mutual, Role Based Authentication", "Role Based, HTTP Basic, Windows, HTTP Digest Authentication", "Windows, Form Based, Role Based, Client/Service Mutual Authentication", "HTTP Basic, Form Based, Client/Server Mutual, HTTP Digest Authentication"], answer: "D" },
+      { question: "Which of the following exception coding principles is considered to be secure while handling exceptions in the application?", options: ["Throw late and catch late", "Throw late and catch early", "Throw early and catch early", "Throw early and catch late"], answer: "D" },
+      { question: "Analyze the following code and identify the type of vulnerability present in the code:", options: ["Denial of Service Vulnerability", "Information Leakage Vulnerability", "Command Injection Vulnerability", "Markup Injection Vulnerability"], answer: "B" },
+      { question: "Which of the following configurations can help you avoid displaying server names in server response header?", options: ["<connector port=\"8080\" protocol=\"HTTP/1.1\" connectionTimeout=\"20000\" ServerName=\"disable\" redirectPort=\"8443\" />", "<connector port=\"8080\" protocol=\"HTTP/1.1\" connectionTimeout=\"20000\" redirectPort=\"8443\" />", "<connector port=\"8080\" protocol=\"HTTP/1.1\" connectionTimeout=\"20000\" Server=\"\" redirectPort=\"8443\" />", "<connector port=\"8080\" protocol=\"HTTP/1.1\" connectionTimeout=\"20000\" ServerName=\"null\" redirectPort=\"8443\" />"], answer: "C" },
+      { question: "Ted is an application security engineer who ensures application security activities are being followed during the entire lifecycle of the project. One day, he was analyzing various interactions of users depicted in the use cases of the project under inception. Based on the use case in hand, he started depicting the scenarios where attacker could misuse the application. Can you identify the activity on which Ted is working?", options: ["Ted was depicting lower-level use cases", "Ted was depicting security use cases", "Ted was depicting abuse cases", "Ted was depicting abstract use cases"], answer: "C" }
+    ];
+
+    const perSection = 10;
+    const totalSections = Math.ceil(questions.length / perSection);
+    const sectionNav = document.getElementById("sectionNav");
+    const sectionsWrap = document.getElementById("sections");
+    const resultBox = document.getElementById("resultBox");
+    const questionImages = {
+      1: "picture/EXAM-01.png",
+      5: "picture/EXAM-05.png",
+      7: "picture/EXAM-07.png",
+      14: "picture/EXAM-14.png",
+      15: "picture/EXAM-15.png",
+      19: "picture/EXAM-19.png",
+      21: "picture/EXAM-21.png",
+      23: "picture/EXAM-23.png",
+      25: "picture/EXAM-25.png",
+      27: "picture/EXAM-27.png",
+      32: "picture/EXAM-32.png",
+      37: "picture/EXAM-37.png",
+      43: "picture/EXAM-43.png",
+      44: "picture/EXAM-44.png",
+      45: "picture/EXAM-45.png",
+      47: "picture/EXAM-47.png",
+      50: "picture/EXAM-50.png",
+      54: "picture/EXAM-54.png",
+      56: "picture/EXAM-56.png",
+      59: "picture/EXAM-59.png",
+      61: "picture/EXAM-61.png",
+      63: "picture/EXAM-63.png",
+      64: "picture/EXAM-64.png",
+      67: "picture/EXAM-67.png"
+    };
+
+    function buildQuiz() {
+      for (let sectionIndex = 0; sectionIndex < totalSections; sectionIndex += 1) {
+        const start = sectionIndex * perSection;
+        const end = Math.min(start + perSection, questions.length);
+        const sectionQuestions = questions.slice(start, end);
+
+        const navButton = document.createElement("button");
+        navButton.type = "button";
+        navButton.textContent = `Bagian ${sectionIndex + 1}`;
+        navButton.addEventListener("click", () => showSection(sectionIndex));
+        sectionNav.appendChild(navButton);
+
+        const section = document.createElement("section");
+        section.className = "section";
+        section.dataset.section = String(sectionIndex);
+
+        const title = document.createElement("h2");
+        title.textContent = `Bagian ${sectionIndex + 1}`;
+        section.appendChild(title);
+
+        const helper = document.createElement("p");
+        helper.className = "helper";
+        helper.textContent = `Soal ${start + 1} sampai ${end}. Pilih satu jawaban untuk setiap soal.`;
+        section.appendChild(helper);
+
+        sectionQuestions.forEach((item, localIndex) => {
+          const questionNumber = start + localIndex + 1;
+          const card = document.createElement("article");
+          card.className = "question-card";
+
+          const badge = document.createElement("span");
+          badge.className = "question-number";
+          badge.textContent = `Soal ${questionNumber}`;
+          card.appendChild(badge);
+
+          const text = document.createElement("p");
+          text.className = "question-text";
+          text.textContent = item.question;
+          card.appendChild(text);
+
+          if (questionImages[questionNumber]) {
+            const image = document.createElement("img");
+            image.className = "question-image";
+            image.src = questionImages[questionNumber];
+            image.alt = `Gambar untuk soal ${questionNumber}`;
+            image.loading = "lazy";
+            card.appendChild(image);
+          }
+
+          const options = document.createElement("div");
+          options.className = "options";
+
+          item.options.forEach((optionText, optionIndex) => {
+            const optionKey = String.fromCharCode(65 + optionIndex);
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q${questionNumber}`;
+            input.value = optionKey;
+            input.addEventListener("change", () => handleAnswerChange(card, questionNumber, item.answer));
+
+            const strong = document.createElement("strong");
+            strong.textContent = `${optionKey}.`;
+
+            const span = document.createElement("span");
+            span.textContent = optionText;
+
+            label.append(input, strong, span);
+            options.appendChild(label);
+          });
+
+          card.appendChild(options);
+
+          const instantResult = document.createElement("div");
+          instantResult.className = "instant-result";
+          instantResult.id = `instant-q${questionNumber}`;
+          card.appendChild(instantResult);
+
+          section.appendChild(card);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (sectionIndex > 0) {
+          const prev = document.createElement("button");
+          prev.type = "button";
+          prev.className = "secondary";
+          prev.textContent = "Bagian Sebelumnya";
+          prev.addEventListener("click", () => showSection(sectionIndex - 1));
+          actions.appendChild(prev);
+        }
+
+        if (sectionIndex < totalSections - 1) {
+          const next = document.createElement("button");
+          next.type = "button";
+          next.textContent = "Lanjut ke Bagian Berikutnya";
+          next.addEventListener("click", () => showSection(sectionIndex + 1));
+          actions.appendChild(next);
+        } else {
+          const submit = document.createElement("button");
+          submit.type = "button";
+          submit.textContent = "Submit dan Lihat Nilai";
+          submit.addEventListener("click", calculateScore);
+          actions.appendChild(submit);
+        }
+
+        section.appendChild(actions);
+        sectionsWrap.appendChild(section);
+      }
+
+      showSection(0);
+    }
+
+    function showSection(index) {
+      document.querySelectorAll(".section").forEach((section) => {
+        section.classList.toggle("active", Number(section.dataset.section) === index);
+      });
+
+      Array.from(sectionNav.children).forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === index);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleAnswerChange(card, questionNumber, correctAnswer) {
+      const inputs = card.querySelectorAll(`input[name="q${questionNumber}"]`);
+      const labels = card.querySelectorAll(".option");
+      const instantResult = card.querySelector(".instant-result");
+      const selected = card.querySelector(`input[name="q${questionNumber}"]:checked`);
+
+      labels.forEach((label) => {
+        label.classList.remove("correct-option", "wrong-option");
+      });
+
+      if (!selected) {
+        instantResult.className = "instant-result";
+        instantResult.textContent = "";
+        return;
+      }
+
+      inputs.forEach((input) => {
+        const label = input.closest(".option");
+        if (input.value === correctAnswer) {
+          label.classList.add("correct-option");
+        }
+      });
+
+      instantResult.classList.add("show");
+
+      if (selected.value === correctAnswer) {
+        selected.closest(".option").classList.add("correct-option");
+        instantResult.className = "instant-result show correct";
+        instantResult.textContent = "Benar. Jawaban Anda sesuai kunci.";
+        return;
+      }
+
+      selected.closest(".option").classList.add("wrong-option");
+      instantResult.className = "instant-result show wrong";
+      instantResult.textContent = `Salah. Jawaban yang benar adalah ${correctAnswer}.`;
+    }
+
+    function calculateScore() {
+      let correct = 0;
+      let blank = 0;
+      const feedback = [];
+
+      questions.forEach((item, index) => {
+        const number = index + 1;
+        const checked = document.querySelector(`input[name="q${number}"]:checked`);
+
+        if (!checked) {
+          blank += 1;
+          feedback.push({ number, status: "wrong", text: `Soal ${number}: belum dijawab. Kunci ${item.answer}.` });
+          return;
+        }
+
+        if (checked.value === item.answer) {
+          correct += 1;
+          feedback.push({ number, status: "correct", text: `Soal ${number}: benar.` });
+          return;
+        }
+
+        feedback.push({ number, status: "wrong", text: `Soal ${number}: salah. Jawaban Anda ${checked.value}, kunci ${item.answer}.` });
+      });
+
+      const wrong = questions.length - correct - blank;
+      const score = ((correct / questions.length) * 100).toFixed(2);
+
+      document.getElementById("scoreText").textContent = `${score}`;
+      document.getElementById("resultText").textContent = `Nilai Anda ${score} dari 100, dengan ${correct} jawaban benar dari ${questions.length} soal.`;
+      document.getElementById("correctCount").textContent = String(correct);
+      document.getElementById("wrongCount").textContent = String(wrong);
+      document.getElementById("blankCount").textContent = String(blank);
+
+      const feedbackList = document.getElementById("feedbackList");
+      feedbackList.innerHTML = "";
+      feedback.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = item.status;
+        li.textContent = item.text;
+        feedbackList.appendChild(li);
+      });
+
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    buildQuiz();
+  </script>
+</body>
+</html>
